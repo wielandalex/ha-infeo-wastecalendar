@@ -1,0 +1,20 @@
+{
+  "domain": "infeo_wastecalendar",
+  "name": "Infeo Wastecalendar",
+  "categories": [
+    "local_services"
+  ],
+  "codeowners": [
+    "@wielandalex"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/wielandalex/ha-infeo-wastecalendar",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/wielandalex/ha-infeo-wastecalendar/issues",
+  "quality_scale": "bronze",
+  "requirements": [
+    "infeo_wastecalendar==0.0.3"
+  ],
+  "version": "0.0.1"
+}

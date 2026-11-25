@@ -1,0 +1,34 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "data": {
+                    "base_url": "Anbieter",
+                    "base_url_custom": "URL"
+                }
+            },
+            "city": {
+                "data": {
+                    "city_id": "Stadt"
+                }
+            },
+            "street": {
+                "data": {
+                    "street_id": "Straße"
+                }
+            },
+            "housenumber": {
+                "data": {
+                    "housenumber": "Hausnummer"
+                }
+            }
+        }
+    },
+    "entity": {
+        "sensor": {
+            "last_change": {
+                "name": "Letzte Änderung"
+            }
+        }
+    }
+}
