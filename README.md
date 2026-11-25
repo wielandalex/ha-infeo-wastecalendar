@@ -11,4 +11,4 @@ Currently known cities which are provided by the API:
 - Salzburg
 - St. Pölten
 
-[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=wielandalex&repository=ha-infeo-wastecalendar&category=integration)
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wielandalex&repository=ha-infeo-wastecalendar&category=integration)
