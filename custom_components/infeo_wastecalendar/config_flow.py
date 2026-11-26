@@ -3,7 +3,7 @@
 import logging
 from typing import Any
 
-from infeo_wastecalendar import WELL_KNOWN_BASE_URLS, InfeoWastecalendarAPI
+from infeo_wastecalendar import InfeoWastecalendarAPI, WellKnownBaseUrl
 import probatio
 
 from homeassistant import data_entry_flow
@@ -34,8 +34,8 @@ STEP_USER_BASE_URL_SCHEMA = probatio.Schema(
         probatio.Required(CONF_BASE_URL): SelectSelector(
             SelectSelectorConfig(
                 options=[
-                    SelectOptionDict(value=WELL_KNOWN_BASE_URLS[key], label=key)
-                    for key in WELL_KNOWN_BASE_URLS
+                    SelectOptionDict(value=elem.value, label=elem.name)
+                    for elem in WellKnownBaseUrl
                 ]
                 + [SelectOptionDict(value="custom", label="Custom")],
                 mode=SelectSelectorMode.DROPDOWN,

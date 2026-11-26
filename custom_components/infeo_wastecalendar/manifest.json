@@ -14,7 +14,7 @@
   "issue_tracker": "https://github.com/wielandalex/ha-infeo-wastecalendar/issues",
   "quality_scale": "bronze",
   "requirements": [
-    "infeo_wastecalendar==0.0.3"
+    "infeo_wastecalendar==0.1.0"
   ],
   "version": "0.0.1"
 }
