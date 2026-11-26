@@ -22,6 +22,11 @@
                     "housenumber": "Hausnummer"
                 }
             }
+        },
+        "error": {
+            "unknown": "Unerwarteter Fehler",
+            "invalid_url": "Ungültige URL",
+            "api_error": "API Fehler. Weitere Informationen im Protokoll."
         }
     },
     "entity": {
@@ -29,6 +34,11 @@
             "last_change": {
                 "name": "Letzte Änderung"
             }
+        }
+    },
+    "exceptions": {
+        "update_failed": {
+            "message": "Beim Abrufen der Daten von der API ist ein Fehler aufgetreten."
         }
     }
 }

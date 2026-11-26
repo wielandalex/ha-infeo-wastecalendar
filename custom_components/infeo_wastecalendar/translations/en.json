@@ -22,6 +22,11 @@
                     "housenumber": "Housenumber"
                 }
             }
+        },
+        "error": {
+            "unknown": "Unexpected error",
+            "invalid_url": "Invalid URL",
+            "api_error": "API error. Protocols contain further information."
         }
     },
     "entity": {
@@ -29,6 +34,11 @@
             "last_change": {
                 "name": "Last Change"
             }
+        }
+    },
+    "exceptions": {
+        "update_failed": {
+            "message": "An error occured while fetching data from the API."
         }
     }
 }

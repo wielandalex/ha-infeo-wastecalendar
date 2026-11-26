@@ -3,9 +3,8 @@
 import logging
 from typing import Any
 
-from infeo_wastecalendar import InfeoWastecalendarAPI, WellKnownBaseUrl
 import probatio
-
+from aiohttp.client_exceptions import InvalidUrlClientError
 from homeassistant import data_entry_flow
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -14,6 +13,12 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+)
+
+from infeo_wastecalendar import (
+    InfeoWastecalendarAPI,
+    InfeoWastecalendarError,
+    WellKnownBaseUrl,
 )
 
 from .const import (
@@ -58,13 +63,35 @@ class ConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Handle the initial step."""
         errors: dict[str, str] = {}
+
         if user_input is not None:
             if user_input[CONF_BASE_URL] == "custom":
                 self._base_url = user_input[CONF_BASE_URL_CUSTOM]
             else:
                 self._base_url = user_input[CONF_BASE_URL]
 
-            return await self.async_step_city()
+            session = async_get_clientsession(self.hass)
+            self._client = InfeoWastecalendarAPI(session, self._base_url)
+
+            try:
+                _LOGGER.debug("Fetch calendars from %s", self._base_url)
+                calendars = await self._client.async_get_calendars()
+                calendar = calendars[0]
+                self._calendar_id = calendar.id
+
+                _LOGGER.debug("Fetch cities for calendar %s", calendar.id)
+                cities = await self._client.async_get_cities(calendar.id)
+                self._cities = {city.id: city.name for city in cities}
+
+                return await self.async_step_city()
+            except InvalidUrlClientError:
+                errors["base"] = "invalid_url"
+            except InfeoWastecalendarError:
+                _LOGGER.exception("Connection error")
+                errors["base"] = "api_error"
+            except Exception:
+                _LOGGER.exception("Unexpected exception")
+                errors["base"] = "unknown"
 
         return self.async_show_form(
             step_id="user",
@@ -81,26 +108,29 @@ class ConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             self._city_id = user_input[CONF_CITY_ID]
+
+            try:
+                _LOGGER.debug("Fetch streets for city %s", self._city_id)
+                streets = await self._client.async_get_streets(
+                    self._calendar_id, self._city_id
+                )
+                self._streets = {street.id: street.name for street in streets}
+            except InfeoWastecalendarError:
+                errors["base"] = "api_error"
+            except Exception:
+                errors["base"] = "unknown"
+
             return await self.async_step_street()
-
-        session = async_get_clientsession(self.hass)
-        self._client = InfeoWastecalendarAPI(session, self._base_url)
-        _LOGGER.debug("Fetch calendars from %s", self._base_url)
-        calendars = await self._client.async_get_calendars()
-        calendar = calendars[0]
-        self._calendar_id = calendar.id
-
-        _LOGGER.debug("Fetch cities for calendar %s", calendar.id)
-        cities = await self._client.async_get_cities(calendar.id)
-        self._cities = {city.id: city.name for city in cities}
 
         schema = probatio.Schema(
             {
                 probatio.Required(CONF_CITY_ID): SelectSelector(
                     SelectSelectorConfig(
                         options=[
-                            SelectOptionDict(value=str(city.id), label=city.name)
-                            for city in cities
+                            SelectOptionDict(
+                                value=str(city_id), label=self._cities[city_id]
+                            )
+                            for city_id in self._cities
                         ],
                         mode=SelectSelectorMode.DROPDOWN,
                     )
@@ -120,19 +150,28 @@ class ConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             self._street_id = user_input[CONF_STREET_ID]
-            return await self.async_step_housenumber()
 
-        _LOGGER.debug("Fetch streets for city %s", self._city_id)
-        streets = await self._client.async_get_streets(self._calendar_id, self._city_id)
-        self._streets = {street.id: street.name for street in streets}
+            try:
+                _LOGGER.debug("Fetch housenumbers for street %s", self._street_id)
+                self._housenumbers = await self._client.async_get_housenumbers(
+                    self._calendar_id, self._street_id
+                )
+            except InfeoWastecalendarError:
+                errors["base"] = "api_error"
+            except Exception:
+                errors["base"] = "unknown"
+
+            return await self.async_step_housenumber()
 
         schema = probatio.Schema(
             {
                 probatio.Required(CONF_STREET_ID): SelectSelector(
                     SelectSelectorConfig(
                         options=[
-                            SelectOptionDict(value=str(street.id), label=street.name)
-                            for street in streets
+                            SelectOptionDict(
+                                value=str(street_id), label=self._streets[street_id]
+                            )
+                            for street_id in self._streets
                         ],
                         mode=SelectSelectorMode.DROPDOWN,
                     )
@@ -163,15 +202,12 @@ class ConfigFlow(ConfigFlow, domain=DOMAIN):
             }
             return self.async_create_entry(title=title, data=data)
 
-        _LOGGER.debug("Fetch housenumbers for street %s", self._street_id)
-        housenumbers = await self._client.async_get_housenumbers(
-            self._calendar_id, self._street_id
-        )
         schema = probatio.Schema(
             {
                 probatio.Required(CONF_HOUSENUMBER): SelectSelector(
                     SelectSelectorConfig(
-                        options=housenumbers, mode=SelectSelectorMode.DROPDOWN
+                        options=[housenumber for housenumber in self._housenumbers],
+                        mode=SelectSelectorMode.DROPDOWN,
                     )
                 ),
             }
